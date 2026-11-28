@@ -3,6 +3,11 @@
 > **Rascunho para a seção "firmware" do projeto no Hackster.io.**
 > Campos marcados **[PREENCHER]** só podem ser preenchidos depois de testar na placa. **Não afirme nenhum teste que não foi feito.**
 
+## Identificação do projeto
+O nome do projeto na Story é **CatMood**. O painel web se chama **CatPop**, o repositório continua em [Karollynesanba/CatPop](https://github.com/Karollynesanba/CatPop) e a rede Wi-Fi criada pela ESP32 se chama **MoodCat**.
+
+Na seção Como funciona, use a frase: **No painel web do CatMood, aberto no celular, é possível acompanhar o índice de umidade e o estado da planta.**
+
 ## O que o firmware faz
 1. Lê o sensor de umidade do solo (analógico) 16 vezes e tira a média, uma vez por segundo.
 2. Converte a leitura em um **índice de umidade de 0 a 100, relativo à calibração** (não é porcentagem real de água).

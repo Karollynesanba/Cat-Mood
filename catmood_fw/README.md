@@ -1,7 +1,14 @@
-# CatMood — firmware (Integrante 3)
+# CatMood — firmware integrado
 
 **Estado: rascunho NÃO testado na placa.** Tudo que depende de hardware, equipe ou professor está marcado `CONFIRMAR` / `MEDIR` / `TESTAR` em `include/config_provisoria.h`.
 O professor liberou **C++** (informado pelo grupo); **Assembly não é mais necessário**. A versão em Assembly ficou arquivada em outro projeto (`catmood_asm`), fora deste.
+
+## Nomes usados no projeto
+
+- **CatMood** é o nome do projeto e deve ser usado na Story do Hackster.
+- **CatPop** é o nome do painel web e do repositório.
+- **MoodCat** é o nome da rede Wi-Fi aberta criada pela ESP32.
+- **catmood_fw** é a pasta do firmware integrado em C++.
 
 ## Pendências
 | Item | Quem confirma |
@@ -9,7 +16,7 @@ O professor liberou **C++** (informado pelo grupo); **Assembly não é mais nece
 | As bibliotecas (Wi-Fi/WebServer do Arduino, Adafruit do display) são permitidas? | Professor |
 | GPIO do sensor, GPIOs do display (CS, DC, RST, BL), SCK/MOSI nos pinos 18/23, placa real | Integrante 2 |
 | Orientação do display na caixa (rotação 1 ou 3) | Integrante 1/2 |
-| `moodcat_web.ino` e `index.html` finais; painel aceitando `umidade:null`/`erro`; limites 30/70 (`<` ou `<=`); ThingSpeak | Integrante 4 |
+| Testar o painel integrado na ESP32 e decidir sobre ThingSpeak | Integrante 4 / grupo |
 | Valores de seco/úmido (`RAW_SECO`, `RAW_UMIDO`) | Medir com a placa |
 
 ## Arquivos
@@ -27,7 +34,7 @@ O professor liberou **C++** (informado pelo grupo); **Assembly não é mais nece
 ```json
 {"umidade":50,"leitura":2100,"estado":"feliz","mensagem":"Solo no ponto certo.","nuvem":"desligada","uptime":123}
 ```
-- `estado`: `"sede"`, `"feliz"` ou `"encharcado"` (limites 30 e 70). `mensagem` traz os textos do sketch dela ("Preciso de água! Encha o reservatório." / "Solo no ponto certo." / "Água demais! Espere secar."). No `erro`: "Sensor sem calibração." ou "Leitura fora da faixa. Verifique o sensor." (iguais aos do sketch dela).
+- `estado`: `"sede"`, `"feliz"` ou `"encharcado"` (sede em <= 30, feliz em > 30 e < 70, encharcado em >= 70). `mensagem` traz os textos do sketch dela ("Preciso de água! Encha o reservatório." / "Solo no ponto certo." / "Água demais! Espere secar."). No `erro`: "Sensor sem calibração." ou "Leitura fora da faixa. Verifique o sensor." (iguais aos do sketch dela).
 - `umidade`: **Índice de umidade do solo**, escala relativa 0–100 baseada na calibração (não é % real). `null` no erro — o `index.html` atual dela já trata `null` (mostra "—" e a mensagem).
 - `nuvem`: texto mostrado como recebido (`desligada`, `sem internet`, `enviado`, `erro <código>`).
 - Os números do exemplo são só o formato, não são medições.
