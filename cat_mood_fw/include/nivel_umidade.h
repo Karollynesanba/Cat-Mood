@@ -1,12 +1,12 @@
 #pragma once
 /*
- * Logica de umidade do CatMood (C++ puro, sem Arduino): da pra testar no PC.
+ * Logica de umidade do Cat Mood (C++ puro, sem Arduino): da pra testar no PC.
  * Substitui o antigo nivel_umidade.S (Assembly), que deixou de ser exigido.
  */
 #include <stdint.h>
 
 /* Mesma numeracao usada em todo o projeto (display, JSON, testes) */
-enum CatMoodEstado { CM_SEDE = 0, CM_FELIZ = 1, CM_ENCHARCADO = 2, CM_ERRO = 3 };
+enum Cat_Mood_Estado { CM_SEDE = 0, CM_FELIZ = 1, CM_ENCHARCADO = 2, CM_ERRO = 3 };
 
 /* nivel = (raw - raw_seco) * 100 / (raw_umido - raw_seco), limitado a 0..100.
    0 = leitura igual ao ponto "seco" da calibracao; 100 = ponto "umido".

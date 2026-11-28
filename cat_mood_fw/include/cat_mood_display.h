@@ -10,5 +10,5 @@
 #include <stdint.h>
 #include "nivel_umidade.h"
 
-void catmood_display_iniciar();                  /* chamar uma vez no setup() */
-void catmood_display_mostrar(int32_t estado);    /* CatMoodEstado; so redesenha se mudou */
+void cat_mood_display_iniciar();                  /* chamar uma vez no setup() */
+void cat_mood_display_mostrar(int32_t estado);    /* Cat_Mood_Estado; so redesenha se mudou */

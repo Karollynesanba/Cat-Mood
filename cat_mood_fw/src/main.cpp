@@ -1,11 +1,11 @@
 /*
- * CatMood / CatPop - firmware da ESP32 (C++ / Arduino). NAO testado na placa.
+ * Cat Mood - firmware da ESP32 (C++ / Arduino). NAO testado na placa.
  *
  * JUNCAO de duas partes:
- *   - Integrante 4 (moodcat_web.ino): rede Wi-Fi, painel CatPop em "/" e JSON
- *     em "/dados". O texto do painel esta em include/pagina_catpop.h.
- *   - Integrante 3: leitura do sensor, calibracao, estado (catmood_sensor.*,
- *     nivel_umidade.*) e expressoes no LCD (catmood_display.*).
+ *   - Integrante 4 (cat_mood_web.ino): rede Wi-Fi, painel Cat Mood em "/" e JSON
+ *     em "/dados". O texto do painel esta em include/pagina_cat_mood.h.
+ *   - Integrante 3: leitura do sensor, calibracao, estado (cat_mood_sensor.*,
+ *     nivel_umidade.*) e expressoes no LCD (cat_mood_display.*).
  *
  * Pinos, calibracao e limites ficam em include/config_provisoria.h.
  * ThingSpeak: NAO implementado ainda; "nuvem" fica "desligada".
@@ -13,10 +13,10 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
-#include "catmood_display.h"
-#include "catmood_sensor.h"
+#include "cat_mood_display.h"
+#include "cat_mood_sensor.h"
 #include "config_provisoria.h"
-#include "pagina_catpop.h"
+#include "pagina_cat_mood.h"
 
 WebServer server(80);
 int leitura = 0;
@@ -28,7 +28,7 @@ String nuvem = NUVEM_STATUS;
 
 /* Le o sensor, atualiza as variaveis do painel e o rosto no LCD. */
 void atualizarSensor() {
-  CatMoodLeitura l = catmood_ler();
+  Cat_Mood_Leitura l = cat_mood_ler();
   leitura = l.leitura;
   umidadeValida = (l.umidade >= 0);
   umidade = umidadeValida ? l.umidade : 0;
@@ -50,7 +50,7 @@ void atualizarSensor() {
   Serial.print(" estado=");
   Serial.println(estado);
 
-  catmood_display_mostrar(l.estado);
+  cat_mood_display_mostrar(l.estado);
 }
 
 /* Escapa textos para produzir JSON valido (da Integrante 4). */
@@ -95,12 +95,12 @@ void handleDados() {
 
 void setup() {
   Serial.begin(115200);
-  catmood_iniciar();          /* sensor */
-  catmood_display_iniciar();  /* LCD */
+  cat_mood_iniciar();          /* sensor */
+  cat_mood_display_iniciar();  /* LCD */
 
   WiFi.mode(WIFI_AP);
   if (!WiFi.softAP(WIFI_AP_SSID)) { /* rede aberta, conforme o sketch da Integrante 4 */
-    Serial.println("Falha ao iniciar a rede CatPop.");
+    Serial.println("Falha ao iniciar a rede Cat Mood.");
   }
   atualizarSensor();
   server.on("/", HTTP_GET, handleRaiz);

@@ -1,5 +1,5 @@
 /*
- * Expressoes do gatinho (ver include/catmood_display.h). NAO testado na placa.
+ * Expressoes do gatinho (ver include/cat_mood_display.h). NAO testado na placa.
  * Suporta ST7789 1.69" e ILI9341 2.8" (chave DISPLAY_TIPO no config).
  * Tudo aqui e desenhado com formas simples (circulos, retangulos, linhas) sobre
  * fundo preto. As medidas sao proporcionais ao tamanho da tela e sao EXEMPLOS:
@@ -8,7 +8,7 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <Adafruit_GFX.h>
-#include "catmood_display.h"
+#include "cat_mood_display.h"
 #include "config_provisoria.h"
 
 /* Escolha do display em config_provisoria.h (DISPLAY_TIPO). As duas
@@ -36,7 +36,7 @@ static Adafruit_ILI9341 tela(PIN_TFT_CS, PIN_TFT_DC, PIN_TFT_RST);
 #endif
 static int32_t estado_desenhado = -1;
 
-void catmood_display_iniciar() {
+void cat_mood_display_iniciar() {
   if (PIN_TFT_BL >= 0) {
     pinMode(PIN_TFT_BL, OUTPUT);
     digitalWrite(PIN_TFT_BL, HIGH);
@@ -83,7 +83,7 @@ static void gota(int x, int y, int r) {
   tela.fillTriangle(x - r, y + r, x + r, y + r, x, y - r, COR_AGUA);
 }
 
-void catmood_display_mostrar(int32_t estado) {
+void cat_mood_display_mostrar(int32_t estado) {
   if (estado == estado_desenhado) return; /* nada mudou: nao redesenha */
   estado_desenhado = estado;
 

@@ -1,19 +1,19 @@
-# CatMood — Firmware da ESP32
+# Cat Mood — Firmware da ESP32
 
 > **Rascunho para a seção "firmware" do projeto no Hackster.io.**
 > Campos marcados **[PREENCHER]** só podem ser preenchidos depois de testar na placa. **Não afirme nenhum teste que não foi feito.**
 
 ## Identificação do projeto
-O nome do projeto na Story é **CatMood**. O painel web se chama **CatPop**, o repositório continua em [Karollynesanba/CatPop](https://github.com/Karollynesanba/CatPop) e a rede Wi-Fi criada pela ESP32 se chama **MoodCat**.
+O projeto, o painel web e a rede Wi-Fi se chamam **Cat Mood**. O repositório está em [Karollynesanba/Cat-Mood](https://github.com/Karollynesanba/Cat-Mood) e o firmware integrado fica em **cat_mood_fw**.
 
-Na seção Como funciona, use a frase: **No painel web do CatMood, aberto no celular, é possível acompanhar o índice de umidade e o estado da planta.**
+Na seção Como funciona, use a frase: **No painel web do Cat Mood, aberto no celular, é possível acompanhar o índice de umidade e o estado da planta.**
 
 ## O que o firmware faz
 1. Lê o sensor de umidade do solo (analógico) 16 vezes e tira a média, uma vez por segundo.
 2. Converte a leitura em um **índice de umidade de 0 a 100, relativo à calibração** (não é porcentagem real de água).
 3. Classifica o estado da planta: **sede**, **feliz**, **encharcado** ou **erro**.
 4. Mostra no LCD a expressão do gatinho correspondente ao estado.
-5. Entrega os dados em JSON, em `/dados`, pela rede Wi-Fi própria da ESP32, para o painel **CatPop** (a página e o servidor web vêm do sketch `moodcat_web.ino` da Integrante 4; o `main.cpp` junta as duas partes).
+5. Entrega os dados em JSON, em `/dados`, pela rede Wi-Fi própria da ESP32, para o painel **Cat Mood** (a página e o servidor web vêm do sketch `cat_mood_web.ino` da Integrante 4; o `main.cpp` junta as duas partes).
 
 ## Hardware
 | Peça | Modelo |
@@ -80,18 +80,18 @@ Enquanto os dois valores forem iguais, o firmware informa "Sensor sem calibraç�
 3. Clicar em **Build** (✓); na primeira vez, as bibliotecas e o suporte à ESP32 são baixados.
 4. Conectar a ESP32 por USB e clicar em **Upload** (→).
 5. Abrir o **Monitor Serial** a 115200 para ver as leituras.
-6. Conectar o celular à rede **MoodCat** e abrir `http://192.168.4.1`.
+6. Conectar o celular à rede **Cat Mood** e abrir `http://192.168.4.1`.
 
-**Rede e segredos:** a rede **MoodCat** é aberta (sem senha), como no sketch da Integrante 4. O ThingSpeak **ainda não está implementado** (`nuvem` fica `desligada`). Se for incluído, a chave **não deve aparecer no código publicado**: usar um arquivo separado (`segredos.h`) e publicar só um `segredos_exemplo.h` com valores de mentira.
+**Rede e segredos:** a rede **Cat Mood** é aberta (sem senha), como no sketch da Integrante 4. O ThingSpeak **ainda não está implementado** (`nuvem` fica `desligada`). Se for incluído, a chave **não deve aparecer no código publicado**: usar um arquivo separado (`segredos.h`) e publicar só um `segredos_exemplo.h` com valores de mentira.
 
 ## Organização do código
 | Arquivo | Função |
 |---|---|
 | `src/nivel_umidade.cpp` | Conta do índice e classificação do estado |
-| `src/catmood_sensor.cpp` | Leitura do ADC, validação da calibração e do valor lido |
-| `src/catmood_display.cpp` | Expressões do gatinho no LCD |
+| `src/cat_mood_sensor.cpp` | Leitura do ADC, validação da calibração e do valor lido |
+| `src/cat_mood_display.cpp` | Expressões do gatinho no LCD |
 | `src/main.cpp` | Programa principal: Wi-Fi, servidor (`/` e `/dados`, da Integrante 4), sensor e LCD |
-| `include/pagina_catpop.h` | Página do painel CatPop embutida na flash (cópia do `index.html` da Integrante 4) |
+| `include/pagina_cat_mood.h` | Página do painel Cat Mood embutida na flash (cópia do `index.html` da Integrante 4) |
 | `include/config_provisoria.h` | Pinos, calibração, limites e textos |
 
 ## Testes

@@ -12,7 +12,7 @@
 #define PIN_SENSOR_UMIDADE   34  /* CONFIRMAR. 34 e um pino ADC1 (so entrada).
                                     O ADC2 nao funciona com Wi-Fi ligado.    */
 
-/* Display (ST7789 ou ILI9341; usado por catmood_display.cpp).
+/* Display (ST7789 ou ILI9341; usado por cat_mood_display.cpp).
  * SCK e MOSI NAO sao escolhidos no codigo: o SPI "padrao" da ESP32 usa
  * GPIO18 (SCK) e GPIO23 (MOSI). A Integrante 2 precisa ter ligado ai.        */
 #define PIN_TFT_SCK          18  /* CONFIRMAR: fixo pelo SPI padrao */
@@ -75,8 +75,8 @@
 #define ADC_MAX_12BITS     4095
 
 /* ---- Wi-Fi (conforme o sketch da Integrante 4) --------------------------------
- * A ESP32 cria a rede ABERTA "MoodCat" ("conforme combinado", segundo o
+ * A ESP32 cria a rede ABERTA "Cat Mood" ("conforme combinado", segundo o
  * sketch). O celular conecta nela e abre http://192.168.4.1 (CONFERIR o IP
  * na serial). Se o grupo decidir usar senha, ela NAO deve ir para o codigo
  * publicado.                                                                */
-#define WIFI_AP_SSID   "MoodCat"
+#define WIFI_AP_SSID   "Cat Mood"

@@ -1,14 +1,14 @@
 /*
- * Modulo do sensor (ver include/catmood_sensor.h). NAO testado na placa.
+ * Modulo do sensor (ver include/cat_mood_sensor.h). NAO testado na placa.
  */
 #include <Arduino.h>
-#include "catmood_sensor.h"
+#include "cat_mood_sensor.h"
 #include "config_provisoria.h"
 
-/* Mesma ordem do enum CatMoodEstado */
+/* Mesma ordem do enum Cat_Mood_Estado */
 static const char *NOMES_ESTADO[] = {"sede", "feliz", "encharcado", "erro"};
 
-void catmood_iniciar() {
+void cat_mood_iniciar() {
   pinMode(PIN_SENSOR_UMIDADE, INPUT);
   analogReadResolution(12);
 }
@@ -22,8 +22,8 @@ static int32_t ler_bruto_medio() {
   return (int32_t)(soma / AMOSTRAS_POR_LEITURA);
 }
 
-CatMoodLeitura catmood_ler() {
-  CatMoodLeitura r;
+Cat_Mood_Leitura cat_mood_ler() {
+  Cat_Mood_Leitura r;
   r.leitura = ler_bruto_medio();
   r.umidade = -1;
   r.mensagem = "";
