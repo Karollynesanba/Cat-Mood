@@ -30,6 +30,23 @@ int main() {
   confere("nao calibrado", calcular_nivel(2000, 0, 0), -1);
   confere("truncamento", calcular_nivel(1, 0, 3), 33);
 
+  // escala de 4 pontos (seco 1912, sede 1500, encharcado 600, umido 535)
+  confere("4p seco", calcular_nivel_4pontos(1912, 1912, 1500, 600, 535), 0);
+  confere("4p acima do seco", calcular_nivel_4pontos(2500, 1912, 1500, 600, 535), 0);
+  confere("4p lim sede = 30", calcular_nivel_4pontos(1500, 1912, 1500, 600, 535), 30);
+  confere("4p 950 -> ok", calcular_nivel_4pontos(950, 1912, 1500, 600, 535), 54);
+  confere("4p 780 -> ok", calcular_nivel_4pontos(780, 1912, 1500, 600, 535), 62);
+  confere("4p lim encharcado = 70", calcular_nivel_4pontos(600, 1912, 1500, 600, 535), 70);
+  confere("4p umido", calcular_nivel_4pontos(535, 1912, 1500, 600, 535), 100);
+  confere("4p abaixo do umido", calcular_nivel_4pontos(300, 1912, 1500, 600, 535), 100);
+  confere("4p fora de ordem", calcular_nivel_4pontos(900, 1912, 600, 1500, 535), -1);
+  confere("4p 780 e feliz", classificar_estado(calcular_nivel_4pontos(780, 1912, 1500, 600, 535), 30, 70), CM_FELIZ);
+  confere("4p 950 e feliz", classificar_estado(calcular_nivel_4pontos(950, 1912, 1500, 600, 535), 30, 70), CM_FELIZ);
+  confere("4p 1912 e sede", classificar_estado(calcular_nivel_4pontos(1912, 1912, 1500, 600, 535), 30, 70), CM_SEDE);
+  confere("4p 1600 e sede", classificar_estado(calcular_nivel_4pontos(1600, 1912, 1500, 600, 535), 30, 70), CM_SEDE);
+  confere("4p 600 e encharcado", classificar_estado(calcular_nivel_4pontos(600, 1912, 1500, 600, 535), 30, 70), CM_ENCHARCADO);
+  confere("4p 535 e encharcado", classificar_estado(calcular_nivel_4pontos(535, 1912, 1500, 600, 535), 30, 70), CM_ENCHARCADO);
+
   // estados com limites 30 e 70 (informados pela Integrante 4)
   confere("erro", classificar_estado(-1, 30, 70), CM_ERRO);
   confere("0 -> sede", classificar_estado(0, 30, 70), CM_SEDE);

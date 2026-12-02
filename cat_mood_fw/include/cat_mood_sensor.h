@@ -9,7 +9,7 @@
 #include "nivel_umidade.h" /* enum Cat_Mood_Estado e a logica de nivel/estado */
 
 struct Cat_Mood_Leitura {
-  int32_t leitura;          /* valor bruto do ADC (media de varias amostras) */
+  int32_t leitura;          /* tensao em mV no AOUT (media de varias amostras) */
   int32_t umidade;          /* 0..100 RELATIVO a calibracao; -1 se erro/nao calibrado */
   int32_t estado;           /* Cat_Mood_Estado */
   const char *nome_estado;  /* "sede" | "feliz" | "encharcado" | "erro" */

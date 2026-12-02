@@ -14,7 +14,7 @@ O repositório usa **Cat-Mood** e os nomes técnicos usam **cat_mood**.
 - [Texto técnico para o Hackster](cat_mood_fw/docs/FIRMWARE_HACKSTER.md).
 - [Documentação em PDF](cat_mood_fw/docs/Cat-Mood-documentacao-atualizada.pdf).
 - [Painel web](index.html).
-- [Sketch base do painel](cat_mood_web/cat_mood_web.ino), mantido como referência da integração.
+- [Sketch base do painel](cat_mood_web/cat_mood_web.ino), versão anterior à leitura em mV, mantida como referência histórica. Para a versão atual, use cat_mood_fw.
 
 ## Funcionamento
 
@@ -30,7 +30,6 @@ O [site no GitHub Pages](https://karollynesanba.github.io/Cat-Mood/) mostra a in
 
 ## Situação da integração
 
-Pinos, modelo da placa, display e calibração precisam ser confirmados na montagem.
-O build e os testes na ESP32 estão pendentes. ThingSpeak ainda está desativado.
-Os resultados de testes informados no ZIP estão registrados na documentação do firmware.
-Na importação, o teste de lógica compilou, mas a execução foi bloqueada pelo Windows.
+Os ajustes de 01/12/2026 incluem pinagem de bancada, leitura em mV, calibração por quatro pontos e animações dos quatro rostos do LCD.
+Os 42 testes de lógica passaram no computador. A validação completa desta versão com Wi-Fi, painel e animações na ESP32 continua pendente. ThingSpeak está desativado.
+Consulte [o registro de alterações](cat_mood_fw/ALTERACOES_BANCADA.md) e [a documentação do firmware](cat_mood_fw/README.md).

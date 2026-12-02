@@ -99,7 +99,7 @@ const char PAGINA[] PROGMEM = R"CAT_MOOD(<!doctype html>
 <section class="card info">
 <h2>Detalhes técnicos</h2>
 <dl>
-<div><dt>Leitura bruta (ADC)</dt><dd id="leitura">—</dd></div>
+<div><dt>Leitura do sensor (mV)</dt><dd id="leitura">—</dd></div>
 <div><dt>Ligado há</dt><dd id="uptime">—</dd></div>
 <div><dt>Nuvem (ThingSpeak)</dt><dd id="nuvem">—</dd></div>
 <div><dt>Última atualização</dt><dd id="hora">—</dd></div>

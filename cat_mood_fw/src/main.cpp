@@ -50,8 +50,33 @@ void atualizarSensor() {
   Serial.print(" estado=");
   Serial.println(estado);
 
-  cat_mood_display_mostrar(l.estado);
+#if !TESTE_ROSTOS
+  cat_mood_display_mostrar(l.estado);   /* no modo teste, quem manda no LCD e testeRostos() */
+#endif
 }
+
+#if TESTE_ROSTOS
+/* Passa pelas 4 carinhas sem depender do sensor. BOOT (GPIO0) = proxima carinha. */
+static const char *NOMES_ROSTO[] = {"sede", "feliz", "encharcado", "erro"};
+static int rostoTeste = -1;
+static unsigned long rostoTesteT = 0, botaoT = 0;
+static bool botaoAntes = true;
+
+void testeRostos() {
+  const unsigned long agora = millis();
+  const bool botao = digitalRead(0);                 /* BOOT: LOW quando apertado */
+  bool trocar = (rostoTeste < 0);
+  if (botaoAntes && !botao && agora - botaoT > 250) { trocar = true; botaoT = agora; }
+  botaoAntes = botao;
+  if (agora - rostoTesteT >= TESTE_ROSTOS_MS) trocar = true;
+  if (!trocar) return;
+  rostoTesteT = agora;
+  rostoTeste = (rostoTeste + 1) % 4;
+  Serial.print("TESTE de rosto: ");
+  Serial.println(NOMES_ROSTO[rostoTeste]);
+  cat_mood_display_mostrar(rostoTeste);
+}
+#endif
 
 /* Escapa textos para produzir JSON valido (da Integrante 4). */
 String textoJson(const String& texto) {
@@ -97,6 +122,9 @@ void setup() {
   Serial.begin(115200);
   cat_mood_iniciar();          /* sensor */
   cat_mood_display_iniciar();  /* LCD */
+#if TESTE_ROSTOS
+  pinMode(0, INPUT_PULLUP);    /* botao BOOT */
+#endif
 
   WiFi.mode(WIFI_AP);
   if (!WiFi.softAP(WIFI_AP_SSID)) { /* rede aberta, conforme o sketch da Integrante 4 */
@@ -118,6 +146,10 @@ void setup() {
 void loop() {
   static unsigned long ultimaLeitura = millis();
   server.handleClient();
+#if TESTE_ROSTOS
+  testeRostos();
+#endif
+  cat_mood_display_animar();   /* animacao do rosto atual */
   const unsigned long agora = millis();
   if (agora - ultimaLeitura >= INTERVALO_LEITURA_MS) {
     ultimaLeitura = agora;

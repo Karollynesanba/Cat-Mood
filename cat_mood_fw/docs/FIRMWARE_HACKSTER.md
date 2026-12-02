@@ -1,118 +1,96 @@
-# Cat Mood — Firmware da ESP32
+# Cat Mood - firmware da ESP32
 
-> **Rascunho para a seção "firmware" do projeto no Hackster.io.**
-> Campos marcados **[PREENCHER]** só podem ser preenchidos depois de testar na placa. **Não afirme nenhum teste que não foi feito.**
+Versão documentada em 01/12/2026. Texto técnico para a seção de firmware no Hackster.
 
-## Identificação do projeto
-O projeto, o painel web e a rede Wi-Fi se chamam **Cat Mood**. O repositório está em [Karollynesanba/Cat-Mood](https://github.com/Karollynesanba/Cat-Mood) e o firmware integrado fica em **cat_mood_fw**.
+## Funcionamento
 
-Na seção Como funciona, use a frase: **No painel web do Cat Mood, aberto no celular, é possível acompanhar o índice de umidade e o estado da planta.**
+O Cat Mood é um vaso com rega por capilaridade. A ESP32 lê o sensor e converte a tensão em um índice relativo à calibração. O LCD mostra o rosto do gato e o celular acompanha as leituras no painel web.
 
-## O que o firmware faz
-1. Lê o sensor de umidade do solo (analógico) 16 vezes e tira a média, uma vez por segundo.
-2. Converte a leitura em um **índice de umidade de 0 a 100, relativo à calibração** (não é porcentagem real de água).
-3. Classifica o estado da planta: **sede**, **feliz**, **encharcado** ou **erro**.
-4. Mostra no LCD a expressão do gatinho correspondente ao estado.
-5. Entrega os dados em JSON, em `/dados`, pela rede Wi-Fi própria da ESP32, para o painel **Cat Mood** (a página e o servidor web vêm do sketch `cat_mood_web.ino` da Integrante 4; o `main.cpp` junta as duas partes).
+O firmware em C++ usa Arduino/PlatformIO e cria a rede aberta Cat Mood. Ao conectar o celular e abrir http://192.168.4.1, o painel consulta GET /dados a cada segundo.
+A integração ThingSpeak ainda está desativada.
 
-## Hardware
-| Peça | Modelo |
+## Hardware e pinagem
+
+A configuração atual seleciona ESP32 genérica (esp32dev) e LCD ILI9341 2,8", 240 x 320, com rotação 1. O modelo exato da placa deve ser conferido fisicamente.
+O material de bancada informa funcionamento básico do display e do sensor com esta ligação:
+
+| Sinal | GPIO |
 |---|---|
-| Placa | ESP32 com módulo ESP32-WROOM-32 (anúncio: DevKit V1, 30 pinos; eletrônica: "DevKitC") **[CONFIRMAR o modelo exato na placa física]** |
-| Sensor | Sensor de umidade do solo V1.2, saída analógica (plano: capacitivo; eletrônica: "SparkFun V1.2, pino SIG") **[CONFIRMAR o modelo e o nome do pino no sensor físico]** |
-| Display | LCD TFT 2,8", 240 × 320, controlador ILI9341, SPI, sem touch (conforme anúncio) **[CONFIRMAR no módulo físico]** |
+| Sensor AOUT | 34 |
+| Sensor VCC | 27 |
+| Display CS | 5 |
+| Display SCK | 18 |
+| Display MOSI | 23 |
+| Display DC | 16 |
+| Display RST | 17 |
+| Display BL / LED | 21 |
 
-## Ligações
-Os GPIOs abaixo são a **proposta da Integrante 2** (esquema eletrônico), usada em `include/config_provisoria.h`. **[CONFIRMAR na montagem física]**
+O firmware liga o GPIO27 e aguarda 500 ms antes das leituras. A configuração deve corresponder à montagem utilizada pelo grupo.
 
-| Sinal | GPIO | Observação |
-|---|---|---|
-| Sensor (saída analógica) | 34 | Pino ADC1. O ADC2 não funciona com Wi-Fi ligado. Alimentação em 3,3 V |
-| Display SCK | 18 | Fixo pelo SPI padrão da ESP32 |
-| Display SDA/MOSI | 23 | Fixo pelo SPI padrão da ESP32 |
-| Display CS | 5 | Se o módulo não tiver CS, usar -1 |
-| Display DC | 27 | |
-| Display RST | 4 | |
-| Display BL / LED (backlight) | 32 | -1 se ligado direto no 3V3 |
+## Leitura e calibração
 
-## Estados
-O índice vai de 0 (leitura igual ao ponto "seco" calibrado) a 100 (ponto "úmido" calibrado).
+A cada segundo, o programa calcula a média de 16 leituras com analogReadMilliVolts(), usando atenuação de 11 dB. O campo leitura agora está em mV.
 
-| Estado | Condição | Rosto |
-|---|---|---|
-| sede | índice ≤ 30 | olhos cansados, boca triste, gota |
-| feliz | entre 31 e 69 | olhos abertos, sorriso |
-| encharcado | índice ≥ 70 | olhos grandes, boca em "O", gotas |
-| erro | sem calibração ou leitura inválida (0 ou 4095) | olhos em X |
+A escala relativa usa interpolação linear entre quatro pontos:
 
-Os limites 30 e 70 estão em `LIMITE_SEDE` e `LIMITE_ENCHARCADO` e podem ser ajustados.
+| Ponto | Leitura (mV) | Índice |
+|---|---:|---:|
+| Seco | 1912 | 0 |
+| Limite de sede | 1500 | 30 |
+| Limite de encharcado | 600 | 70 |
+| Úmido | 535 | 100 |
 
-## Calibração
-1. Com o sensor **seco** (no ar ou solo seco), anote a `leitura` mostrada no monitor serial → `RAW_SECO`.
-2. Com o sensor no **solo úmido** (até a linha indicada no sensor), anote a `leitura` → `RAW_UMIDO`.
-3. Escreva os dois valores em `include/config_provisoria.h`, compile e grave de novo.
+Os pontos de 1500 e 600 mV são escolhas provisórias do grupo. O valor de 535 mV vem de calibração anterior e requer nova medição. Recalibre se mudar o solo, o vaso ou a posição do sensor.
 
-| Condição | Leitura bruta (média de 16) |
+| Estado | Regra do índice |
 |---|---|
-| Seco (`RAW_SECO`) | **[PREENCHER]** |
-| Úmido (`RAW_UMIDO`) | **[PREENCHER]** |
+| sede | <= 30 |
+| feliz | > 30 e < 70 |
+| encharcado | >= 70 |
+| erro | Leitura fora da faixa válida ou calibração inválida |
 
-Enquanto os dois valores forem iguais, o firmware informa "Sensor sem calibração." e o estado `erro`.
+A faixa válida vai de 250 a 3000 mV, inclusive. Pela divisão inteira, o início efetivo da faixa feliz ocorre em 1477 mV; 1478 mV ainda resulta em sede.
+As medições de 950 mV e 780 mV resultam nos índices 54 e 62, ambos felizes.
+O índice expressa uma escala relativa à calibração, sem representar o percentual real de água no solo.
 
-## Formato dos dados (`GET /dados`)
-```json
-{"umidade":50,"leitura":2100,"estado":"feliz","mensagem":"Solo no ponto certo.","nuvem":"desligada","uptime":123}
-```
-(Os números são só um exemplo do formato, não são medições.)
+## Painel e JSON
 
-| Campo | Significado |
-|---|---|
-| `umidade` | Índice 0–100 relativo à calibração; `null` no estado `erro` |
-| `leitura` | Valor bruto do ADC (média) |
-| `estado` | `sede`, `feliz`, `encharcado` ou `erro` |
-| `mensagem` | Texto do estado ("Preciso de água! Encha o reservatório.", "Solo no ponto certo.", "Água demais! Espere secar."); no `erro`, o motivo ("Sensor sem calibração." ou "Leitura fora da faixa. Verifique o sensor.") |
-| `nuvem` | Status do envio ao ThingSpeak, mostrado como recebido |
-| `uptime` | Segundos desde que a placa ligou |
+O painel tem gato branco e identifica a medida como Leitura do sensor (mV).
+Exemplo de formato, sem representar uma medição atual:
 
-## Como compilar e gravar
-1. Instalar o VS Code e a extensão **PlatformIO**.
-2. Abrir a pasta do projeto (a que contém `platformio.ini`).
-3. Clicar em **Build** (✓); na primeira vez, as bibliotecas e o suporte à ESP32 são baixados.
-4. Conectar a ESP32 por USB e clicar em **Upload** (→).
-5. Abrir o **Monitor Serial** a 115200 para ver as leituras.
-6. Conectar o celular à rede **Cat Mood** e abrir `http://192.168.4.1`.
+{"umidade":54,"leitura":950,"estado":"feliz","mensagem":"Solo no ponto certo.","nuvem":"desligada","uptime":123}
 
-**Rede e segredos:** a rede **Cat Mood** é aberta (sem senha), como no sketch da Integrante 4. O ThingSpeak **ainda não está implementado** (`nuvem` fica `desligada`). Se for incluído, a chave **não deve aparecer no código publicado**: usar um arquivo separado (`segredos.h`) e publicar só um `segredos_exemplo.h` com valores de mentira.
+Quando houver erro, umidade é null, estado é erro e mensagem informa o motivo.
+O painel mostra um traço no índice, exibe a mensagem e deixa uma lacuna no histórico.
 
-## Organização do código
-| Arquivo | Função |
-|---|---|
-| `src/nivel_umidade.cpp` | Conta do índice e classificação do estado |
-| `src/cat_mood_sensor.cpp` | Leitura do ADC, validação da calibração e do valor lido |
-| `src/cat_mood_display.cpp` | Expressões do gatinho no LCD |
-| `src/main.cpp` | Programa principal: Wi-Fi, servidor (`/` e `/dados`, da Integrante 4), sensor e LCD |
-| `include/pagina_cat_mood.h` | Página do painel Cat Mood embutida na flash (cópia do `index.html` da Integrante 4) |
-| `include/config_provisoria.h` | Pinos, calibração, limites e textos |
+## Animações no LCD
 
-## Testes
-**Feitos no computador (sem a placa):**
-- Lógica do índice, dos estados e da validação de calibração: 27 casos de teste, todos aprovados.
-- Programa principal rodado no PC com sensor e Wi-Fi simulados: `/dados` devolve JSON correto para feliz, encharcado, sem calibração e leitura fora da faixa; `/` entrega a página; rota inexistente dá 404.
-- A página embutida é idêntica ao `index.html` da Integrante 4 (conferido byte a byte).
-- Rostos desenhados em um quadro virtual de 320 × 240 e conferidos visualmente.
+- Sede: olhos grandes com brilho e lágrimas.
+- Feliz: boca e bochechas animadas.
+- Encharcado: gotas nas laterais do rosto.
+- Erro: pulsação da cor dos olhos em X e da boca.
 
-**Na placa — [PREENCHER após testar; deixe desmarcado o que não foi feito]:**
-- [ ] O projeto compila no PlatformIO
-- [ ] A ESP32 grava e o monitor serial mostra as leituras
-- [ ] A leitura muda entre sensor seco e úmido
-- [ ] Calibração registrada na tabela acima
-- [ ] O LCD mostra os quatro rostos e muda com o estado
-- [ ] O celular recebe `/dados` e o estado acompanha o LCD
+O rosto está deslocado 30 pixels para baixo. A animação usa atualização nominal de 60 ms.
+TESTE_ROSTOS está em 0. Para testar os rostos no LCD, use 1: a tela alterna os estados a cada 8 segundos e o botão BOOT avança a sequência. O painel continua lendo o sensor real.
 
-## Limitações
-- O índice é **relativo à calibração**, não é porcentagem real de água, e precisa ser recalibrado se o solo ou a posição do sensor mudarem.
-- O ADC da ESP32 tem ruído; por isso o firmware usa a média de 16 leituras.
-- A piscada e outras animações **não foram implementadas**.
-- O rosto só é redesenhado quando o estado muda.
-- Posições e cores dos rostos são exemplos e precisam de ajuste na tela real.
-- **[PREENCHER]** outras limitações observadas nos testes.
+## Compilar e gravar
+
+1. Abra cat_mood_fw no VS Code com PlatformIO.
+2. Confira as configurações em include/config_provisoria.h.
+3. Execute Build e depois Upload com a placa conectada.
+4. Confira o monitor serial a 115200 baud e o painel pelo celular.
+
+## Evidências e testes pendentes
+
+Nesta integração, os 42 testes de lógica do C++ foram executados no computador e passaram.
+O material recebido relata medições e funcionamento básico de sensor/display na bancada, além de verificações das animações em simulador.
+
+O build completo da versão atual e sua validação integrada na ESP32 ainda precisam ser registrados:
+
+- [ ] Build completo no PlatformIO.
+- [ ] Gravação da versão atual na placa.
+- [ ] Conferência dos quatro pontos de calibração no vaso.
+- [ ] Conferência das animações no LCD físico.
+- [ ] Painel e LCD acompanhando os dados reais pela rede Wi-Fi.
+
+O histórico detalhado recebido está em [ALTERACOES_BANCADA.md](../ALTERACOES_BANCADA.md).
